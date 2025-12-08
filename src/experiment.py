@@ -1,4 +1,3 @@
-"""Запуск полного цикла: загрузка, визуализация, обучение и оценка."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -16,22 +15,18 @@ from src.visualization import StatsVisualizer
 
 @dataclass
 class ExperimentConfig:
-    """Набор гиперпараметров для одной попытки обучения."""
-
     method: str
     learning_rate: float
     iterations: int
 
 
 class ExperimentRunner:
-    """Оркестратор для подготовки данных и перебора гиперпараметров."""
-
     def __init__(
-        self,
-        data_path: Path,
-        output_dir: Path = Path("artifacts"),
-        test_size: float = 0.2,
-        random_state: int = 42,
+            self,
+            data_path: Path,
+            output_dir: Path = Path("artifacts"),
+            test_size: float = 0.2,
+            random_state: int = 42,
     ) -> None:
         self.data_path = Path(data_path)
         self.output_dir = Path(output_dir)
@@ -41,11 +36,8 @@ class ExperimentRunner:
         self.visualizer = StatsVisualizer(self.output_dir)
 
     def _prepare_data(self) -> tuple:
-        """Готовит данные: визуализация, сплит, стандартизация."""
         loader = DataLoader(self.data_path)
         df = loader.load()
-
-        # Базовая статистика и графики
         self.visualizer.save_describe(df)
         self.visualizer.plot_histograms(df, exclude=["Outcome"])
         self.visualizer.plot_boxplots(df, exclude=["Outcome"])
@@ -58,7 +50,7 @@ class ExperimentRunner:
         preprocessor = DataPreprocessor()
         preprocessor.fit(train_df)
 
-        # Визуализация данных после восстановления невозможных нулей (без стандартизации)
+        # Визуализация данных после восстановления невозможных нулей
         processed_train = preprocessor.impute_dataframe(train_df)
         processed_test = preprocessor.impute_dataframe(test_df)
         processed_full = pd.concat([processed_train, processed_test], ignore_index=True)
@@ -79,7 +71,6 @@ class ExperimentRunner:
         return X_train, X_test, y_train, y_test
 
     def _run_single(self, cfg: ExperimentConfig, X_train, y_train, X_test, y_test) -> Dict:
-        """Обучает одну модель и возвращает метрики."""
         model = LogisticRegressionCustom(
             learning_rate=cfg.learning_rate,
             iterations=cfg.iterations,
@@ -99,7 +90,6 @@ class ExperimentRunner:
         return metrics
 
     def run(self) -> pd.DataFrame:
-        """Запускает набор экспериментов и сохраняет результаты в CSV."""
         X_train, X_test, y_train, y_test = self._prepare_data()
 
         configs: List[ExperimentConfig] = [

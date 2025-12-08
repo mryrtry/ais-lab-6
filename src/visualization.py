@@ -1,4 +1,3 @@
-"""Графическая аналитика датасета."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -10,35 +9,23 @@ import pandas as pd
 
 
 class StatsVisualizer:
-    """Строит простые графики распределений и корреляций."""
 
     def __init__(self, output_dir: Path) -> None:
-        """
-        Parameters
-        ----------
-        output_dir:
-            Каталог, куда будут сохраняться изображения.
-        """
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
     def save_describe(self, df: pd.DataFrame, filename: str = "describe.csv") -> Path:
-        """Сохраняет таблицу базовой статистики."""
         describe_path = self.output_dir / filename
         df.describe().to_csv(describe_path)
         return describe_path
 
     def plot_histograms(
-        self,
-        df: pd.DataFrame,
-        exclude: Iterable[str] | None = None,
-        bins: int = 20,
-        tag: str | None = None,
+            self,
+            df: pd.DataFrame,
+            exclude: Iterable[str] | None = None,
+            bins: int = 20,
+            tag: str | None = None,
     ) -> None:
-        """Строит гистограммы по каждому признаку.
-
-        tag позволяет различать исходные и обработанные данные в названиях файлов.
-        """
         exclude_set = set(exclude or [])
         prefix = f"{tag}_" if tag else ""
         for column in df.columns:
@@ -54,12 +41,11 @@ class StatsVisualizer:
             plt.close()
 
     def plot_boxplots(
-        self,
-        df: pd.DataFrame,
-        exclude: Iterable[str] | None = None,
-        tag: str | None = None,
+            self,
+            df: pd.DataFrame,
+            exclude: Iterable[str] | None = None,
+            tag: str | None = None,
     ) -> None:
-        """Строит боксплоты для признаков."""
         exclude_set = set(exclude or [])
         prefix = f"{tag}_" if tag else ""
         for column in df.columns:
@@ -74,12 +60,11 @@ class StatsVisualizer:
             plt.close()
 
     def plot_correlation_heatmap(
-        self,
-        df: pd.DataFrame,
-        filename: str = "correlation.png",
-        tag: str | None = None,
+            self,
+            df: pd.DataFrame,
+            filename: str = "correlation.png",
+            tag: str | None = None,
     ) -> Path:
-        """Сохраняет тепловую карту корреляций Пирсона."""
         corr = df.corr(numeric_only=True)
         plt.figure(figsize=(8, 6))
         plt.imshow(corr, cmap="coolwarm", vmin=-1, vmax=1)
